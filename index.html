@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmedabad House Price Prediction</title>
+<style>
+:root{--ink:#1d2b53;--red:#a8322d;--gold:#e3a72f;--bg:#eef1ee;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",Verdana,sans-serif}
+header{background:var(--ink);color:#fff;padding:32px 20px;border-bottom:10px solid;border-image:repeating-linear-gradient(90deg,var(--red) 0 24px,var(--gold) 24px 48px) 10}
+header>*,main{max-width:900px;margin:auto}
+h1,h2{font-family:Georgia,serif;margin-top:0}
+h1{margin-bottom:4px}
+main{padding:24px 20px;display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+section{background:var(--card);padding:20px;border:1px solid #cdd3d0;min-width:0}
+label{display:block;margin-bottom:12px}
+input,select,button{width:100%;font:inherit;padding:9px;border:1px solid #8890a8}
+button{background:var(--red);color:#fff;border:0;cursor:pointer}
+.price{font:bold 2.6rem Georgia,serif;color:var(--red);margin:0}
+.bar{height:10px;background:var(--gold);margin:2px 0 10px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ddd}
+</style>
+</head>
+<body>
+<header><div><h1>Ahmedabad House Price Prediction</h1>Pick a locality and describe the home to get an estimated price.</div></header>
+<main>
+<section>
+<h2>Your home</h2>
+<form method="post">
+<label>Locality<select name="locality">{% for l in localities %}<option {% if l == values.locality %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+{% for key, text in labels.items() %}
+<label>{{ text }}<input type="number" name="{{ key }}" value="{{ values[key] }}" min="{{ limits[key][0] }}" max="{{ limits[key][1] }}" required></label>
+{% endfor %}
+<button>Estimate price</button>
+</form>
+</section>
+<section aria-live="polite">
+<h2>Estimate</h2>
+{% if error %}<p>{{ error }}</p>
+{% elif result %}
+<p class="price">₹{{ "%.1f"|format(result.price) }} lakh</p>
+<p>Likely range: ₹{{ "%.1f"|format(result.low) }} to ₹{{ "%.1f"|format(result.high) }} lakh</p>
+<p>About ₹{{ "{:,.0f}".format(result.sqft) }} per sq ft.</p>
+<p>The median listing in {{ values.locality }} is ₹{{ "%.1f"|format(result.median) }} lakh, from {{ result.count }} records.</p>
+{% else %}<p>Fill in the details and select “Estimate price”.</p>{% endif %}
+<h2>Costliest localities</h2>
+<p>Median price per sq ft in this dataset.</p>
+{% for name, rate in top %}<div>{{ name }}: ₹{{ "{:,.0f}".format(rate) }}</div><div class="bar" style="width:{{ rate / peak * 100 }}%"></div>{% endfor %}
+</section>
+<section>
+<h2>Model accuracy</h2>
+<table><tr><th>Model</th><th>R²</th><th>Average error</th></tr>
+{% for s in bundle.scores %}<tr><td>{{ s.name }}{% if s.name == bundle.best %} (used){% endif %}</td><td>{{ "%.2f"|format(s.r2) }}</td><td>₹{{ "%.1f"|format(s.mae) }} L</td></tr>{% endfor %}
+</table>
+<p>Tested with 5-fold cross-validation on {{ rows }} records. This is a learning project, not a property valuation.</p>
+</section>
+</main>
+</body>
+</html>

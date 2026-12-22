@@ -21,7 +21,3 @@ To print only the model scores: `python model.py`
 Ridge, random forest and gradient boosting are compared by 5-fold cross-validation on the log of price.
 The one with the lowest average error is used. The range shown covers the middle 80% of its past errors.
 
-## Data source and limits
-From the PyPI package `india_housing_datasets` 1.0.0 (by Vishal Baghel, MIT license).
-The package does not document how the records were collected, so treat them as practice data,
-not verified market prices. Mention this in any report.
